@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#245C43">
+  <title>QR ORDER - Đặt món</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #F7F5EC;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: block;
+      border: 0;
+      background: #F7F5EC;
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #245C43;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      background: #F7F5EC;
+      z-index: -1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="loading">Đang mở thực đơn...</div>
+
+  <iframe
+    id="qrApp"
+    title="QR ORDER - Đặt món tại bàn"
+    allow="clipboard-read; clipboard-write">
+  </iframe>
+
+  <script>
+    const APP_URL =
+      'https://script.google.com/macros/s/AKfycbytQ52k_jXPD2n5Sbi3Eom9QpIkkjYDvIx2snMx5O6aCTYFviLFoQCdqYsfNQp4Jz-L/exec';
+
+    const params = new URLSearchParams(
+      window.location.search
+    );
+
+    if (!params.has('table')) {
+      params.set('table', 'T01');
+    }
+
+    document.getElementById('qrApp').src =
+      APP_URL + '?' + params.toString();
+
+  </script>
+
+</body>
+</html>

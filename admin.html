@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#245C43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tra Chanh X Admin">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/qr-order/manifest-admin.webmanifest">
+  <link rel="apple-touch-icon" href="/qr-order/icon-192.png">
+  <title>TRÀ CHANH X – Quản lý</title>
+  <style>
+    :root { color-scheme: light; --forest:#245C43; --leaf:#5D956B; --cream:#F7F5EC; --line:#e3e9df; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--cream); font-family:Arial,sans-serif; }
+    .topbar { height:66px; min-height:66px; padding:8px 14px; padding-top:max(8px, env(safe-area-inset-top)); display:flex; align-items:center; justify-content:space-between; gap:12px; background:linear-gradient(110deg,var(--forest),var(--leaf)); color:#fff; box-shadow:0 3px 12px #123b2820; }
+    .brand { min-width:0; }
+    .brand strong { display:block; font-size:16px; letter-spacing:.3px; }
+    .brand small { display:block; opacity:.86; font-size:10px; margin-top:3px; letter-spacing:1px; }
+    #enablePush { border:0; border-radius:12px; padding:11px 13px; background:#fff; color:var(--forest); font-size:13px; font-weight:700; white-space:nowrap; min-height:42px; }
+    #enablePush:disabled { opacity:.65; }
+    #pushStatus { min-height:30px; padding:7px 13px; background:#fff; border-bottom:1px solid var(--line); color:#526357; font-size:12px; line-height:1.35; }
+    #adminFrame { display:block; width:100%; height:calc(100% - 96px); height:calc(100dvh - 96px); border:0; background:var(--cream); }
+    .help { color:var(--forest); font-weight:700; }
+    @media (max-width:480px) { .topbar { height:62px; min-height:62px; } .brand strong {font-size:14px;} #enablePush {padding:9px 10px;font-size:12px;} #adminFrame {height:calc(100% - 92px);height:calc(100dvh - 92px);} }
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    let oneSignalClient = null;
+
+    window.OneSignalDeferred.push(async function (OneSignal) {
+      try {
+        await OneSignal.init({
+          appId: "8a12e58b-6127-47d4-a428-3b3a00d2c74b",
+          safari_web_id: "web.onesignal.auto.062d21d9-5bd4-46cb-a28c-e44e38d1b29c",
+          serviceWorkerPath: "/qr-order/OneSignalSDKWorker.js",
+          serviceWorkerParam: { scope: "/qr-order/" },
+          autoResubscribe: true
+        });
+        oneSignalClient = OneSignal;
+        await OneSignal.Notifications.setDefaultUrl("https://trachanhx.github.io/qr-order/admin.html");
+        const btn = document.getElementById("enablePush");
+        btn.disabled = false;
+        btn.textContent = "Bật thông báo";
+        updatePushStatus();
+        OneSignal.Notifications.addEventListener("permissionChange", updatePushStatus);
+      } catch (error) {
+        document.getElementById("pushStatus").textContent = "Không khởi tạo được thông báo: " + (error && error.message ? error.message : error);
+      }
+    });
+
+    function updatePushStatus() {
+      const status = document.getElementById("pushStatus");
+      if (!oneSignalClient) return;
+      const permission = oneSignalClient.Notifications.permissionNative;
+      if (permission === "granted") {
+        status.textContent = "Thông báo đã được cho phép trên thiết bị này.";
+      } else if (permission === "denied") {
+        status.textContent = "Thông báo đang bị chặn. Anh mở Cài đặt iPhone → Thông báo → Trà Chanh X để cho phép.";
+      } else {
+        status.textContent = "Chưa bật thông báo. Trên iPhone, hãy thêm ứng dụng vào Màn hình chính rồi nhấn Bật thông báo.";
+      }
+    }
+
+    async function enablePush() {
+      const status = document.getElementById("pushStatus");
+      const button = document.getElementById("enablePush");
+      if (!oneSignalClient) {
+        status.textContent = "OneSignal đang khởi tạo. Anh thử lại sau ít giây nhé.";
+        return;
+      }
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      if (isIOS && !isStandalone) {
+        status.innerHTML = '<span class="help">Cần cài ứng dụng trước:</span> mở trang này bằng Safari → Chia sẻ → Thêm vào Màn hình chính → mở ứng dụng từ biểu tượng mới, rồi nhấn Bật thông báo.';
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Đang bật…";
+      try {
+        await oneSignalClient.Notifications.requestPermission();
+        updatePushStatus();
+      } catch (error) {
+        status.textContent = "Không bật được thông báo: " + (error && error.message ? error.message : error);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Bật thông báo";
+      }
+    }
+  </script>
+  <script>
+    // Handshake: chỉ cho phép Admin hiển thị trong iframe do GitHub Pages của Trà Chanh X mở.
+    window.addEventListener("message", function (event) {
+      const frame = document.getElementById("adminFrame");
+      if (frame && event.source === frame.contentWindow && event.data && event.data.type === "TRACHANHX_ADMIN_PARENT_CHECK") {
+        frame.contentWindow.postMessage({ type: "TRACHANHX_ADMIN_PARENT_OK" }, "*");
+      }
+    });
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>TRÀ CHANH X · QUẢN LÝ QUÁN</strong>
+      <small>FRESH · TROPICAL · ADMIN</small>
+    </div>
+    <button id="enablePush" type="button" onclick="enablePush()" disabled>Đang tải thông báo…</button>
+  </header>
+  <div id="pushStatus" role="status" aria-live="polite">Đang kết nối OneSignal…</div>
+  <iframe
+    id="adminFrame"
+    title="Trà Chanh X – Trang quản lý"
+    src="https://script.google.com/macros/s/AKfycbytQ52k_jXPD2n5Sbi3Eom9QpIkkjYDvIx2snMx5O6aCTYFviLFoQCdqYsfNQp4Jz-L/exec?admin=1"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="clipboard-read; clipboard-write; autoplay">
+  </iframe>
+</body>
+</html>

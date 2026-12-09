@@ -47,6 +47,9 @@
         btn.textContent = "Bật thông báo";
         updatePushStatus();
         OneSignal.Notifications.addEventListener("permissionChange", updatePushStatus);
+        if (OneSignal.User && OneSignal.User.PushSubscription) {
+          OneSignal.User.PushSubscription.addEventListener("change", updatePushStatus);
+        }
       } catch (error) {
         document.getElementById("pushStatus").textContent = "Không khởi tạo được thông báo: " + (error && error.message ? error.message : error);
       }
@@ -56,12 +59,19 @@
       const status = document.getElementById("pushStatus");
       if (!oneSignalClient) return;
       const permission = oneSignalClient.Notifications.permissionNative;
-      if (permission === "granted") {
-        status.textContent = "Thông báo đã được cho phép trên thiết bị này.";
-      } else if (permission === "denied") {
+      const push = oneSignalClient.User && oneSignalClient.User.PushSubscription;
+      const subscriptionId = push && push.id;
+      const pushToken = push && push.token;
+      const optedIn = push && push.optedIn;
+
+      if (permission === "denied") {
         status.textContent = "Thông báo đang bị chặn. Anh mở Cài đặt iPhone → Thông báo → Trà Chanh X để cho phép.";
-      } else {
+      } else if (permission !== "granted") {
         status.textContent = "Chưa bật thông báo. Trên iPhone, hãy thêm ứng dụng vào Màn hình chính rồi nhấn Bật thông báo.";
+      } else if (optedIn && subscriptionId && pushToken) {
+        status.textContent = "Đã đăng ký nhận thông báo Push trên thiết bị này.";
+      } else {
+        status.textContent = "Đã cấp quyền thông báo nhưng OneSignal chưa tạo đăng ký Push hoàn chỉnh. Anh nhấn Bật thông báo để đăng ký lại.";
       }
     }
 
@@ -82,6 +92,10 @@
       button.textContent = "Đang bật…";
       try {
         await oneSignalClient.Notifications.requestPermission();
+        const push = oneSignalClient.User && oneSignalClient.User.PushSubscription;
+        if (oneSignalClient.Notifications.permissionNative === "granted" && push) {
+          await push.optIn();
+        }
         updatePushStatus();
       } catch (error) {
         status.textContent = "Không bật được thông báo: " + (error && error.message ? error.message : error);

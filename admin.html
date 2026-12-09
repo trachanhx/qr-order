@@ -91,15 +91,6 @@
       }
     }
   </script>
-  <script>
-    // Handshake: chỉ cho phép Admin hiển thị trong iframe do GitHub Pages của Trà Chanh X mở.
-    window.addEventListener("message", function (event) {
-      const frame = document.getElementById("adminFrame");
-      if (frame && event.source === frame.contentWindow && event.data && event.data.type === "TRACHANHX_ADMIN_PARENT_CHECK") {
-        frame.contentWindow.postMessage({ type: "TRACHANHX_ADMIN_PARENT_OK" }, "*");
-      }
-    });
-  </script>
 </head>
 <body>
   <header class="topbar">

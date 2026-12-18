@@ -69,9 +69,8 @@
     const APP_URL =
       'https://script.google.com/macros/s/AKfycbzGZG29IYjt-cS9Oe3HEnddsCBdh1BshM83HOaXMKNTfBypun1RBJD66cIr-mvUAXYM/exec';
 
-    const params = new URLSearchParams(
-      window.location.search
-    );
+    const params = new URLSearchParams(window.location.search);
+    params.set('ui', 'darkglass-20261218');
 
     if (!params.has('table')) {
       params.set('table', 'T01');

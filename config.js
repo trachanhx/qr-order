@@ -1,0 +1,3 @@
+window.QR_ORDER_CONFIG = {
+  scriptUrl: 'PASTE_NEW_APPS_SCRIPT_WEB_APP_URL_HERE'
+};

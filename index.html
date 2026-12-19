@@ -1,85 +1,44 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f8">
-  <title>QR ORDER - Đặt món</title>
-
+  <meta name="theme-color" content="#101712">
+  <title>TRÀ CHANH X — Đang mở thực đơn</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background:#08090d;
-    }
-
-    iframe {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      display: block;
-      border: 0;
-      background:#08090d;
-    }
-
-    #loading {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #f5f6f8;
-      font-family: Arial, sans-serif;
-      font-weight: bold;
-      background:#08090d;
-      z-index: -1;
-    }
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#26342a,#08090d 65%);color:#f6f7f4;font-family:Arial,sans-serif;padding:24px}.card{width:min(440px,100%);text-align:center}.mark{font-size:12px;letter-spacing:2px;color:#a6b9a8;font-weight:700}.spinner{width:34px;height:34px;border:3px solid #ffffff26;border-top-color:#9bc8a0;border-radius:50%;animation:spin .8s linear infinite;margin:28px auto 16px}@keyframes spin{to{transform:rotate(360deg)}}h1{font-size:20px;margin:0 0 8px}p{font-size:13px;line-height:1.55;color:#aab3ab}.error{display:none;margin-top:18px;padding:15px;border:1px solid #ffffff2b;border-radius:14px;background:#ffffff0b;font-size:13px;line-height:1.6}.error a{color:#bce4c1;word-break:break-all}.error code{color:#f5d7a5}
   </style>
-<style>
-  /* QR_ORDER_DARK_GLASS_PARENT_SHELL_V1: dark shell while embedded Apps Script renders the menu */
-  html, body { background:#08090d !important; color:#f5f6f8 !important; }
-  #loading {
-    z-index:2 !important;
-    background:radial-gradient(ellipse at 50% -10%, #282b34 0, #08090d 60%) !important;
-    color:#f5f6f8 !important;
-  }
-  #qrApp { background:#08090d !important; }
-</style>
 </head>
-
 <body>
-
-  <div id="loading">Đang mở thực đơn...</div>
-
-  <iframe
-    id="qrApp"
-    title="QR ORDER - Đặt món tại bàn"
-    allow="clipboard-read; clipboard-write">
-  </iframe>
-
+  <main class="card">
+    <div class="mark">TRÀ CHANH X · FRESH · TROPICAL</div>
+    <div class="spinner" id="spinner"></div>
+    <h1>Đang mở thực đơn...</h1>
+    <p>Vui lòng giữ trang này trong giây lát.</p>
+    <div class="error" id="error"></div>
+  </main>
+  <script src="./config.js"></script>
   <script>
-    const APP_URL =
-      'https://script.google.com/macros/s/AKfycbzGZG29IYjt-cS9Oe3HEnddsCBdh1BshM83HOaXMKNTfBypun1RBJD66cIr-mvUAXYM/exec';
-
-    const params = new URLSearchParams(window.location.search);
-    params.set('ui', 'darkglass-20261218');
-
-    if (!params.has('table')) {
-      params.set('table', 'T01');
-    }
-
-    document.getElementById('qrApp').src =
-      APP_URL + '?' + params.toString();
-
+    (function(){
+      const raw = window.QR_ORDER_CONFIG && window.QR_ORDER_CONFIG.scriptUrl;
+      const box = document.getElementById('error');
+      const spinner = document.getElementById('spinner');
+      if(!raw || raw.indexOf('https://script.google.com/macros/s/') !== 0 || raw.indexOf('/exec') === -1){
+        spinner.style.display='none';
+        box.style.display='block';
+        box.innerHTML='Website đã được tạo lại, nhưng chưa được nối với bản Google Apps Script mới.<br><br>Chủ quán cần dán URL Web App mới vào file <code>config.js</code> trên GitHub.';
+        return;
+      }
+      try{
+        const target = new URL(raw);
+        const params = new URLSearchParams(location.search);
+        const table = (params.get('table') || 'T01').toUpperCase();
+        target.searchParams.set('table', /^T\d{2}$/.test(table) ? table : 'T01');
+        location.replace(target.toString());
+      }catch(e){
+        spinner.style.display='none';box.style.display='block';box.textContent='URL ứng dụng chưa hợp lệ. Vui lòng kiểm tra config.js.';
+      }
+    })();
   </script>
-
 </body>
 </html>

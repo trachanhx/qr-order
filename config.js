@@ -1,3 +1,3 @@
 window.QR_ORDER_CONFIG = {
-  scriptUrl: 'PASTE_NEW_APPS_SCRIPT_WEB_APP_URL_HERE'
+  scriptUrl: 'https://script.google.com/macros/s/AKfycby66kFkw17ielawm8ZllQKvTmizWGGJqrMZoDxrYcOX7qiTFtesTcXFNBd8He0LWBAw/exec'
 };

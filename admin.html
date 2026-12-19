@@ -1,136 +1,35 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#245C43">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Tra Chanh X Admin">
-  <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="/qr-order/manifest-admin.webmanifest">
-  <link rel="apple-touch-icon" href="/qr-order/icon-192.png">
-  <title>TRÀ CHANH X – Quản lý</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <title>TRÀ CHANH X — Đang mở quản lý</title>
   <style>
-    :root { color-scheme: light; --forest:#245C43; --leaf:#5D956B; --cream:#F7F5EC; --line:#e3e9df; }
-    * { box-sizing:border-box; }
-    html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--cream); font-family:Arial,sans-serif; }
-    .topbar { height:66px; min-height:66px; padding:8px 14px; padding-top:max(8px, env(safe-area-inset-top)); display:flex; align-items:center; justify-content:space-between; gap:12px; background:linear-gradient(110deg,var(--forest),var(--leaf)); color:#fff; box-shadow:0 3px 12px #123b2820; }
-    .brand { min-width:0; }
-    .brand strong { display:block; font-size:16px; letter-spacing:.3px; }
-    .brand small { display:block; opacity:.86; font-size:10px; margin-top:3px; letter-spacing:1px; }
-    #enablePush { border:0; border-radius:12px; padding:11px 13px; background:#fff; color:var(--forest); font-size:13px; font-weight:700; white-space:nowrap; min-height:42px; }
-    #enablePush:disabled { opacity:.65; }
-    #pushStatus { min-height:30px; padding:7px 13px; background:#fff; border-bottom:1px solid var(--line); color:#526357; font-size:12px; line-height:1.35; }
-    #adminFrame { display:block; width:100%; height:calc(100% - 96px); height:calc(100dvh - 96px); border:0; background:var(--cream); }
-    .help { color:var(--forest); font-weight:700; }
-    @media (max-width:480px) { .topbar { height:62px; min-height:62px; } .brand strong {font-size:14px;} #enablePush {padding:9px 10px;font-size:12px;} #adminFrame {height:calc(100% - 92px);height:calc(100dvh - 92px);} }
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#26342a,#08090d 65%);color:#f6f7f4;font-family:Arial,sans-serif;padding:24px}.card{width:min(440px,100%);text-align:center}.mark{font-size:12px;letter-spacing:2px;color:#a6b9a8;font-weight:700}.spinner{width:34px;height:34px;border:3px solid #ffffff26;border-top-color:#9bc8a0;border-radius:50%;animation:spin .8s linear infinite;margin:28px auto 16px}@keyframes spin{to{transform:rotate(360deg)}}h1{font-size:20px;margin:0 0 8px}p{font-size:13px;line-height:1.55;color:#aab3ab}.error{display:none;margin-top:18px;padding:15px;border:1px solid #ffffff2b;border-radius:14px;background:#ffffff0b;font-size:13px;line-height:1.6}.error code{color:#f5d7a5}
   </style>
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-  <script>
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    let oneSignalClient = null;
-
-    window.OneSignalDeferred.push(async function (OneSignal) {
-      try {
-        await OneSignal.init({
-          appId: "8a12e58b-6127-47d4-a428-3b3a00d2c74b",
-          safari_web_id: "web.onesignal.auto.062d21d9-5bd4-46cb-a28c-e44e38d1b29c",
-          serviceWorkerPath: "/qr-order/OneSignalSDKWorker.js",
-          serviceWorkerParam: { scope: "/qr-order/" },
-          autoResubscribe: true
-        });
-        oneSignalClient = OneSignal;
-        await OneSignal.Notifications.setDefaultUrl("https://trachanhx.github.io/qr-order/admin.html");
-        const btn = document.getElementById("enablePush");
-        btn.disabled = false;
-        btn.textContent = "Bật thông báo";
-        updatePushStatus();
-        OneSignal.Notifications.addEventListener("permissionChange", updatePushStatus);
-        if (OneSignal.User && OneSignal.User.PushSubscription) {
-          OneSignal.User.PushSubscription.addEventListener("change", updatePushStatus);
-        }
-      } catch (error) {
-        document.getElementById("pushStatus").textContent = "Không khởi tạo được thông báo: " + (error && error.message ? error.message : error);
-      }
-    });
-
-    function updatePushStatus() {
-      const status = document.getElementById("pushStatus");
-      if (!oneSignalClient) return;
-      const permission = oneSignalClient.Notifications.permissionNative;
-      const push = oneSignalClient.User && oneSignalClient.User.PushSubscription;
-      const subscriptionId = push && push.id;
-      const pushToken = push && push.token;
-      const optedIn = push && push.optedIn;
-
-      if (permission === "denied") {
-        status.textContent = "Thông báo đang bị chặn. Anh mở Cài đặt iPhone → Thông báo → Trà Chanh X để cho phép.";
-      } else if (permission !== "granted") {
-        status.textContent = "Chưa bật thông báo. Trên iPhone, hãy thêm ứng dụng vào Màn hình chính rồi nhấn Bật thông báo.";
-      } else if (optedIn && subscriptionId && pushToken) {
-        status.textContent = "Đã đăng ký nhận thông báo Push trên thiết bị này.";
-      } else {
-        status.textContent = "Đã cấp quyền thông báo nhưng OneSignal chưa tạo đăng ký Push hoàn chỉnh. Anh nhấn Bật thông báo để đăng ký lại.";
-      }
-    }
-
-    async function enablePush() {
-      const status = document.getElementById("pushStatus");
-      const button = document.getElementById("enablePush");
-      if (!oneSignalClient) {
-        status.textContent = "OneSignal đang khởi tạo. Anh thử lại sau ít giây nhé.";
-        return;
-      }
-      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      if (isIOS && !isStandalone) {
-        status.innerHTML = '<span class="help">Cần cài ứng dụng trước:</span> mở trang này bằng Safari → Chia sẻ → Thêm vào Màn hình chính → mở ứng dụng từ biểu tượng mới, rồi nhấn Bật thông báo.';
-        return;
-      }
-      button.disabled = true;
-      button.textContent = "Đang bật…";
-      try {
-        await oneSignalClient.Notifications.requestPermission();
-        const push = oneSignalClient.User && oneSignalClient.User.PushSubscription;
-        if (oneSignalClient.Notifications.permissionNative === "granted" && push) {
-          await push.optIn();
-        }
-        updatePushStatus();
-      } catch (error) {
-        status.textContent = "Không bật được thông báo: " + (error && error.message ? error.message : error);
-      } finally {
-        button.disabled = false;
-        button.textContent = "Bật thông báo";
-      }
-    }
-  </script>
-<style>
-  /* TRÀ CHANH X — DARK GLASS SHELL FIX V3 */
-  :root { color-scheme: dark; --shell-bg:#08090d; --shell-glass:rgba(18,20,26,.78); }
-  html, body { background:var(--shell-bg) !important; color:#f5f6f8 !important; }
-  .topbar { background:rgba(8,9,13,.82) !important; color:#f7f8fb !important; border-bottom:1px solid rgba(255,255,255,.16); box-shadow:0 12px 28px rgba(0,0,0,.28); backdrop-filter:blur(20px) saturate(130%); -webkit-backdrop-filter:blur(20px) saturate(130%); }
-  .topbar small { color:rgba(235,238,244,.68); }
-  #enablePush { background:rgba(245,246,249,.96) !important; color:#101116 !important; border:1px solid rgba(255,255,255,.65); box-shadow:0 6px 18px rgba(0,0,0,.28); }
-  #pushStatus { background:rgba(18,20,26,.82) !important; color:#dfe2e9 !important; border-bottom:1px solid rgba(255,255,255,.13) !important; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
-  #adminFrame { background:#08090d !important; }
-</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <strong>TRÀ CHANH X · QUẢN LÝ QUÁN</strong>
-      <small>FRESH · TROPICAL · ADMIN</small>
-    </div>
-    <button id="enablePush" type="button" onclick="enablePush()" disabled>Đang tải thông báo…</button>
-  </header>
-  <div id="pushStatus" role="status" aria-live="polite">Đang kết nối OneSignal…</div>
-  <iframe
-    id="adminFrame"
-    title="Trà Chanh X – Trang quản lý"
-    src="https://script.google.com/macros/s/AKfycbzGZG29IYjt-cS9Oe3HEnddsCBdh1BshM83HOaXMKNTfBypun1RBJD66cIr-mvUAXYM/exec?admin=1&ui=darkglass-20261218"
-    referrerpolicy="strict-origin-when-cross-origin"
-    allow="clipboard-read; clipboard-write; autoplay">
-  </iframe>
+  <main class="card">
+    <div class="mark">TRÀ CHANH X · QUẢN LÝ QUÁN</div>
+    <div class="spinner" id="spinner"></div>
+    <h1>Đang mở trang quản lý...</h1>
+    <p>Đang kết nối đến hệ thống QR Order mới.</p>
+    <div class="error" id="error"></div>
+  </main>
+  <script src="./config.js"></script>
+  <script>
+    (function(){
+      const raw = window.QR_ORDER_CONFIG && window.QR_ORDER_CONFIG.scriptUrl;
+      const box = document.getElementById('error');
+      if(!raw || raw.indexOf('https://script.google.com/macros/s/') !== 0 || raw.indexOf('/exec') === -1){
+        document.getElementById('spinner').style.display='none';box.style.display='block';
+        box.innerHTML='Website đã được tạo lại, nhưng chưa được nối với bản Google Apps Script mới.<br><br>Chủ quán cần dán URL Web App mới vào file <code>config.js</code> trên GitHub.';
+        return;
+      }
+      try{const target=new URL(raw);target.searchParams.set('admin','1');location.replace(target.toString());}
+      catch(e){document.getElementById('spinner').style.display='none';box.style.display='block';box.textContent='URL ứng dụng chưa hợp lệ. Vui lòng kiểm tra config.js.';}
+    })();
+  </script>
 </body>
 </html>
